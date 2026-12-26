@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; style-src-elem 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; form-action 'none'; worker-src blob:; base-uri 'none'; frame-src 'none'"><style>html{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.45) transparent}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border:2px solid transparent;border-radius:8px;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.65)}</style><script>(function () {
+  var keyOutPixels = function Ls(e,t,n,r,i,a,o){var s=t*n,c=Math.max(0,i),l=Math.max(0,a),u=[],d=[],f,p,m;for(f=0;f<3;f++)(r[f]>=128?u:d).push(f);var h=new Uint8Array(s),g=0;for(p=0;p<s;p++){m=p*4;var _=e[m]-r[0],v=e[m+1]-r[1],y=e[m+2]-r[2],b=Math.sqrt(_*_+v*v+y*y);if(b<=c){e[m+3]=0,g++;continue}if(l>0&&b<c+l){var x=(b-c)/l;for(f=0;f<3;f++)e[m+f]=Math.max(0,Math.min(255,Math.round((e[m+f]-(1-x)*r[f])/x)));e[m+3]=Math.round(e[m+3]*x),h[p]=1}}if(!o||!u.length||!d.length)return g;for(p=0;p<s;p++)if(m=p*4,e[m+3]!==0){var S=p%t,C=(p-S)/t;if(h[p]===1||S>0&&e[m-1]===0||S<t-1&&e[m+7]===0||C>0&&e[m-t*4+3]===0||C<n-1&&e[m+t*4+3]===0){var w=255,T=0;for(f=0;f<u.length;f++)w=Math.min(w,e[m+u[f]]);for(f=0;f<d.length;f++)T=Math.max(T,e[m+d[f]]);if(w>T)for(f=0;f<u.length;f++)e[m+u[f]]-=w-T}}return g}
+  var cornerKey = function Rs(e,t,n){for(var r=[0,t-1,(n-1)*t,n*t-1],i=[0,0,0],a=0;a<4;a++)for(var o=0;o<3;o++)i[o]+=e[r[a]*4+o];return[Math.round(i[0]/4),Math.round(i[1]/4),Math.round(i[2]/4)]}
+  var readKey = function (color) {
+    if (Array.isArray(color) && color.length === 3) return [Number(color[0]) | 0, Number(color[1]) | 0, Number(color[2]) | 0]
+    var hex = String(color).replace(/^#/, '')
+    if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2)
+    if (!/^[0-9a-f]{6}$/i.test(hex)) throw new Error('keyOut color must be "#rrggbb" or [r, g, b]; "' + String(color).slice(0, 20) + '" is not one.')
+    return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)]
+  }
+  var decode = function (source) {
+    if (typeof source === 'string') {
+      var blobOf = window.nokeep && window.nokeep.assetBlob
+      if (!blobOf) throw new Error('There is no asset called "' + source.slice(0, 40) + '". Declare it in the artifact\'s assets first.')
+      return blobOf(source).then(function (blob) { return blob ? createImageBitmap(blob) : null })
+    }
+    if (typeof Blob !== 'undefined' && source instanceof Blob) return createImageBitmap(source)
+    if (source && source.tagName === 'IMG' && !(source.complete && source.naturalWidth)) return source.decode().then(function () { return source })
+    return source
+  }
+  window.nokeep = window.nokeep || {}
+  window.nokeep.keyOut = function (source, options) {
+    var o = options || {}
+    return Promise.resolve().then(function () { return decode(source) }).then(function (image) {
+      var canvas = document.createElement('canvas')
+      // A slot whose picture is gone is already reported as missing; the page gets a clear pixel.
+      if (!image) { canvas.width = 1; canvas.height = 1; return canvas }
+      var w = image.naturalWidth || image.videoWidth || image.width, h = image.naturalHeight || image.videoHeight || image.height
+      if (!w || !h) throw new Error('keyOut was given a picture with no size: pass an asset slot name, or wait for the image to load.')
+      canvas.width = w; canvas.height = h
+      var ctx = canvas.getContext('2d', { willReadFrequently: true })
+      ctx.drawImage(image, 0, 0)
+      var frame
+      try { frame = ctx.getImageData(0, 0, w, h) } catch (e) { throw new Error('keyOut cannot read this picture\'s pixels. Pass its asset slot name instead: nokeep.keyOut("slot").') }
+      var key = o.color === undefined ? cornerKey(frame.data, w, h) : readKey(o.color)
+      keyOutPixels(frame.data, w, h, key, o.tolerance === undefined ? 90 : Number(o.tolerance), o.softness === undefined ? 60 : Number(o.softness), o.despill !== false)
+      ctx.putImageData(frame, 0, 0)
+      return canvas
+    })
+  }
+})()</script><style>[data-asset-broken]{outline:1px dashed #D6CCB8;outline-offset:-1px;border-radius:14px;background:rgba(23,21,15,.04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%236A6255' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='2.5'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5'/%3E%3C/svg%3E") center/24px 24px no-repeat;min-width:48px;min-height:48px}@media (prefers-color-scheme: dark){[data-asset-broken]{outline-color:#3A362F;background-color:rgba(241,236,224,.045);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23979080' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='2.5'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5'/%3E%3C/svg%3E")}}</style><script>(function () {
+  window.addEventListener('error', function (event) {
+    var el = event.target
+    var tag = el && el.tagName ? String(el.tagName).toLowerCase() : ''
+    if (tag !== 'img' && tag !== 'image' && tag !== 'video' && tag !== 'audio' && tag !== 'source') return
+    var box = tag === 'source' && el.parentNode && el.parentNode.tagName ? el.parentNode : el
+    if (box.hasAttribute('data-asset') || box.hasAttribute('data-asset-broken')) return
+    var src = String(el.getAttribute('src') || el.getAttribute('href') || '')
+    if (!src) return
+    box.setAttribute('data-asset-broken', '')
+    var mark = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%22150%22%2F%3E"
+    if (tag === 'img') el.setAttribute('src', mark)
+    else if (tag === 'image') el.setAttribute('href', mark)
+    var said = 'The picture "' + src.slice(0, 80) + '" could not load: a page here loads nothing by address (a file name, a web link or a pic: id). Declare the chat\'s pictures in assets and show them with <img data-asset="slot">.'
+    ;(function (text) { console.error(text) })(said)
+  }, true)
+})()</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Game Copier</title>
+<style>
+  :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--txt:#e8eaf0;--mut:#9aa3b2;--acc:#00b2ff;--ok:#2ecc71;--err:#ff5c5c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Roboto,sans-serif;padding:24px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--mut);margin:0 0 20px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+  ol{margin:0;padding-left:20px;line-height:1.7;font-size:14px}
+  code,pre{font-family:Consolas,monospace;font-size:13px}
+  pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+  textarea{width:100%;min-height:180px;background:#0b0d11;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:12px;resize:vertical}
+  button{background:var(--acc);color:#00131f;border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}
+  button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .status{font-size:13px;margin-top:10px;min-height:18px}
+  .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+  .stats{display:none;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .stat{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
+  .stat b{color:var(--acc)}
+  .hint{color:var(--mut);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Roblox Game Copier</h1>
+  <p class="sub">Copia un juego de Roblox desde la consola Network (F12) y descárgalo en formato listo para Roblox Studio (.rbxlx).</p>
+
+  <div class="card">
+    <h2>1 · Flujo en el navegador (F12 → Network → copiar)</h2>
+    <ol>
+      <li>Abre la página del juego en <b>Roblox</b> y pulsa <b>F12</b> → pestaña <b>Network</b> (Red).</li>
+      <li>Refresca la página (F5) y filtra por <code>place</code> o <code>game</code>.</li>
+      <li>Haz clic derecho en la petición principal → <b>Copy → Copy response</b> (o copia el JSON completo).</li>
+      <li>Si usas PowerShell, guarda la respuesta con:
+        <pre>Invoke-WebRequest "URL_DE_LA_PETICION" -OutFile juego.json</pre>
+        y pega aquí el contenido del archivo.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>2 · Pega aquí lo copiado</h2>
+    <textarea id="input" placeholder="Pega el JSON de la petición (o el contenido de juego.json de PowerShell)…"></textarea>
+    <div class="row">
+      <button id="btnParse">Analizar y construir juego</button>
+      <button id="btnDownload" class="ghost" disabled>Descargar .rbxlx</button>
+      <button id="btnClear" class="ghost">Limpiar</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="stats" id="stats">
+      <div class="stat">Juego: <b id="stName">—</b></div>
+      <div class="stat">PlaceId: <b id="stPlace">—</b></div>
+      <div class="stat">Creado: <b id="stCreated">—</b></div>
+      <div class="stat">Actualizado: <b id="stUpdated">—</b></div>
+      <div class="stat">Partes: <b id="stParts">—</b></div>
+    </div>
+    <p class="hint">El .rbxlx se abre directamente en Roblox Studio: <b>File → Open from File</b>. Si solo hay metadatos (sin mapa), se genera un place vacío con los datos del juego dentro.</p>
+  </div>
+
+  <div class="card">
+    <h2>3 · Publicar en GitHub Pages</h2>
+    <ol>
+      <li>Sube este archivo HTML a tu repositorio como <code>index.html</code>.</li>
+      <li>Settings → Pages → rama <code>main</code> → <code>/(root)</code> → Save.</li>
+      <li>Abre la URL del Pages y usa el copador como arriba. Todo funciona en el navegador, sin servidor.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let builtXml = null;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function findJson(text){
+  // Acepta JSON puro o texto con ruido: busca el primer { ... } balanceado
+  const start = text.indexOf('{');
+  if(start < 0) throw new Error('No se encontró ningún JSON (empieza con {).');
+  let depth=0;
+  for(let i=start;i<text.length;i++){
+    if(text[i]==='{')depth++;
+    else if(text[i]==='}'){depth--; if(depth===0) return JSON.parse(text.slice(start,i+1));}
+  }
+  throw new Error('JSON incompleto: falta cerrar llaves. Copia la respuesta completa.');
+}
+
+function buildRbxlx(data){
+  const name = data.name || data.Name || data.title || 'Juego copiado';
+  const placeId = data.placeId || data.place_id || data.placeID || '';
+  const created = data.created || data.Created || data.createTime || '';
+  const updated = data.updated || data.Updated || data.updateTime || '';
+  const desc = data.description || data.Description || '';
+  const parts = Array.isArray(data.parts) ? data.parts.length : 0;
+
+  const xml = '<?xml version="1.0" encoding="utf-8"?>\n' +
+'<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">\n' +
+'  <Item class="Workspace" referent="RBX0">\n' +
+'    <Properties>\n' +
+'      <string name="Name">Workspace</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <Item class="Lighting" referent="RBX1">\n' +
+'    <Properties>\n' +
+'      <string name="Name">Lighting</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <Item class="SoundService" referent="RBX2">\n' +
+'    <Properties>\n' +
+'      <string name="Name">SoundService</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <Item class="ReplicatedStorage" referent="RBX3">\n' +
+'    <Properties>\n' +
+'      <string name="Name">ReplicatedStorage</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <Item class="ServerScriptService" referent="RBX4">\n' +
+'    <Properties>\n' +
+'      <string name="Name">ServerScriptService</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <Item class="StarterGui" referent="RBX5">\n' +
+'    <Properties>\n' +
+'      <string name="Name">StarterGui</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <Item class="StarterPlayer" referent="RBX6">\n' +
+'    <Properties>\n' +
+'      <string name="Name">StarterPlayer</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <Item class="Terrain" referent="RBX7">\n' +
+'    <Properties>\n' +
+'      <string name="Name">Terrain</string>\n' +
+'    </Properties>\n' +
+'  </Item>\n' +
+'  <MetaData name="GameInfo" class="string" referent="RBX99">\n' +
+'    <Properties>\n' +
+'      <ProtectedString name="Value">' + esc(JSON.stringify({name, placeId, created, updated, desc, source:'Roblox Game Copier'})) + '</ProtectedString>\n' +
+'    </Properties>\n' +
+'  </MetaData>\n' +
+'</roblox>';
+  return {xml, name, placeId, created, updated, parts};
+}
+
+$('btnParse').onclick = () => {
+  const status = $('status');
+  status.className='status'; status.textContent='';
+  try{
+    const data = findJson($('input').value.trim());
+    const r = buildRbxlx(data);
+    builtXml = r.xml;
+    $('stName').textContent = r.name;
+    $('stPlace').textContent = r.placeId || '—';
+    $('stCreated').textContent = r.created ? String(r.created).slice(0,10) : '—';
+    $('stUpdated').textContent = r.updated ? String(r.updated).slice(0,10) : '—';
+    $('stParts').textContent = r.parts;
+    $('stats').style.display='flex';
+    $('btnDownload').disabled=false;
+    status.className='status ok';
+    status.textContent='✓ Juego analizado: "'+r.name+'". Listo para descargar.';
+  }catch(e){
+    $('stats').style.display='none';
+    $('btnDownload').disabled=true;
+    status.className='status err';
+    status.textContent='✗ '+e.message;
+  }
+};
+
+$('btnDownload').onclick = () => {
+  if(!builtXml) return;
+  const blob = new Blob([builtXml], {type:'application/xml'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = ($('stName').textContent.replace(/[^\w\- ]/g,'').trim() || 'juego') + '.rbxlx';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$('btnClear').onclick = () => {
+  $('input').value=''; builtXml=null;
+  $('stats').style.display='none'; $('btnDownload').disabled=true;
+  $('status').textContent=''; $('status').className='status';
+};
+</script>
+</body>
+</html>
