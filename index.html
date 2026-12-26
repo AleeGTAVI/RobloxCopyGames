@@ -4,22 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Roblox Game Copier — Neon Edition</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300e5ff'/%3E%3Cstop offset='100%25' stop-color='%239d5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090c18'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M16 38l3-11a6 6 0 0 1 6-4h14a6 6 0 0 1 6 4l3 11c1 4-2 8-6 8-2 0-4-1-5-3l-2-3h-6l-2 3c-1 2-3 3-5 3-4 0-7-4-6-8z' fill='none' stroke='url(%23g)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M24 30v6M21 33h6' stroke='%2300e5ff' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='31' r='2' fill='%23ff4fd8'/%3E%3Ccircle cx='44' cy='35' r='2' fill='%239d5cff'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #07080d;
-    --panel: rgba(16, 19, 30, 0.88);
-    --panel-2: rgba(10, 12, 20, 0.92);
-    --line: rgba(124, 92, 255, 0.25);
-    --line-hover: rgba(0, 229, 255, 0.65);
-    --txt: #f3f5fc;
-    --mut: #8e98b5;
-    --neon-purple: #9d5cff;
-    --neon-cyan: #00e5ff;
-    --neon-pink: #ff4fd8;
+    --bg: #06070d;
+    --panel: rgba(13, 16, 28, 0.9);
+    --panel-2: rgba(8, 10, 18, 0.94);
+    --line: rgba(124, 92, 255, 0.34);
+    --line-cyan: rgba(0, 229, 255, 0.65);
+    --txt: #f4f6ff;
+    --mut: #8e98b8;
+    --purple: #9d5cff;
+    --cyan: #00e5ff;
+    --pink: #ff4fd8;
     --ok: #38f29c;
     --err: #ff5c7c;
     --warn: #ffcc4d;
-    --radius: 18px;
   }
 
   * { box-sizing: border-box; }
@@ -30,24 +30,20 @@
     color: var(--txt);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(900px 500px at 10% -10%, rgba(157, 92, 255, 0.28), transparent 60%),
-      radial-gradient(800px 450px at 95% 5%, rgba(0, 229, 255, 0.20), transparent 55%),
-      radial-gradient(600px 400px at 50% 105%, rgba(255, 79, 216, 0.14), transparent 60%),
+      radial-gradient(900px 520px at 12% -8%, rgba(157, 92, 255, 0.26), transparent 60%),
+      radial-gradient(820px 480px at 92% 4%, rgba(0, 229, 255, 0.20), transparent 58%),
+      radial-gradient(640px 420px at 50% 108%, rgba(255, 79, 216, 0.14), transparent 62%),
       var(--bg);
-    min-height: 100vh;
     padding: 28px 16px 60px;
     overflow-x: hidden;
   }
 
-  /* Scrollbar */
   html { scrollbar-width: thin; scrollbar-color: rgba(157, 92, 255, 0.45) transparent; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(157, 92, 255, 0.4); border-radius: 99px; }
 
-  .wrap { max-width: 880px; margin: 0 auto; }
+  .wrap { max-width: 900px; margin: 0 auto; }
 
-  /* Ventana estilo macOS */
   .window {
     background: var(--panel);
     backdrop-filter: blur(18px);
@@ -56,54 +52,53 @@
     border-radius: 22px;
     box-shadow:
       0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-      0 24px 60px rgba(0, 0, 0, 0.65),
-      0 0 40px rgba(157, 92, 255, 0.15);
+      0 26px 70px rgba(0, 0, 0, 0.72),
+      0 0 42px rgba(157, 92, 255, 0.16);
     overflow: hidden;
   }
 
-  /* Barra superior macOS */
   .titlebar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 20px;
-    background: rgba(10, 12, 20, 0.65);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 13px 20px;
+    background: rgba(8, 10, 18, 0.76);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     gap: 12px;
     flex-wrap: wrap;
   }
 
-  .traffic-lights { display: flex; gap: 8px; align-items: center; }
+  .tb-left { display: flex; align-items: center; gap: 12px; }
+  .lights { display: flex; gap: 8px; }
   .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .dot.r { background: #ff5f56; box-shadow: 0 0 8px rgba(255, 95, 86, 0.6); }
-  .dot.y { background: #ffbd2e; box-shadow: 0 0 8px rgba(255, 189, 46, 0.6); }
-  .dot.g { background: #27c93f; box-shadow: 0 0 8px rgba(39, 201, 63, 0.6); }
+  .dot.r { background: #ff5f56; box-shadow: 0 0 8px rgba(255, 95, 86, 0.65); }
+  .dot.y { background: #ffbd2e; box-shadow: 0 0 8px rgba(255, 189, 46, 0.65); }
+  .dot.g { background: #27c93f; box-shadow: 0 0 8px rgba(39, 201, 63, 0.65); }
 
-  .tb-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--mut);
-    letter-spacing: 0.4px;
+  .tb-brand {
     display: flex;
     align-items: center;
     gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--txt);
   }
-  .tb-badge {
-    font-size: 10.5px;
+  .tb-icon { width: 22px; height: 22px; flex: 0 0 auto; filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.55)); }
+  .badge {
+    font-size: 10px;
     padding: 2px 8px;
     border-radius: 99px;
     background: rgba(0, 229, 255, 0.12);
-    color: var(--neon-cyan);
-    border: 1px solid rgba(0, 229, 255, 0.35);
-    font-weight: 700;
+    color: var(--cyan);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    letter-spacing: 0.5px;
   }
 
   .tb-nav { display: flex; gap: 8px; flex-wrap: wrap; }
-
   .nav-btn {
     background: rgba(255, 255, 255, 0.04);
     color: var(--txt);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 10px;
     padding: 6px 12px;
     font-size: 12.5px;
@@ -112,86 +107,73 @@
     transition: all 0.18s ease;
   }
   .nav-btn:hover {
-    border-color: var(--neon-cyan);
-    color: var(--neon-cyan);
+    border-color: var(--cyan);
+    color: var(--cyan);
     box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
     transform: translateY(-1px);
   }
-  .nav-btn.credit-btn:hover {
-    border-color: var(--neon-pink);
-    color: var(--neon-pink);
-    box-shadow: 0 0 14px rgba(255, 79, 216, 0.25);
+  .nav-btn.pink:hover {
+    border-color: var(--pink);
+    color: var(--pink);
+    box-shadow: 0 0 14px rgba(255, 79, 216, 0.28);
   }
 
-  /* Contenido principal */
-  .content { padding: 26px 24px 28px; }
+  .content { padding: 26px 24px; }
 
-  header {
+  .hero {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     margin-bottom: 22px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(157, 92, 255, 0.12), rgba(0, 229, 255, 0.08));
+    border: 1px solid rgba(0, 229, 255, 0.24);
   }
-
-  .logo {
-    width: 52px;
-    height: 52px;
-    border-radius: 15px;
+  .hero-icon {
+    width: 78px;
+    height: 78px;
     flex: 0 0 auto;
-    background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
-    display: grid;
-    place-items: center;
-    font-size: 26px;
-    box-shadow:
-      0 0 22px rgba(157, 92, 255, 0.55),
-      0 0 10px rgba(0, 229, 255, 0.4);
+    filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.5)) drop-shadow(0 0 22px rgba(157, 92, 255, 0.4));
   }
-
   h1 {
-    font-size: 25px;
     margin: 0;
-    background: linear-gradient(90deg, #fff, var(--neon-cyan), var(--neon-purple));
+    font-size: 26px;
+    background: linear-gradient(90deg, #ffffff, var(--cyan), var(--purple));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    letter-spacing: -0.3px;
   }
+  .sub { margin: 5px 0 0; color: var(--mut); font-size: 13.5px; line-height: 1.5; }
 
-  .sub {
-    color: var(--mut);
-    margin: 4px 0 0;
-    font-size: 13.5px;
-  }
-
-  /* Área de entrada */
   .box {
     background: var(--panel-2);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: var(--radius);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
     padding: 18px;
   }
-
-  .box-label {
+  .box-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.9px;
-    color: var(--neon-cyan);
+    color: var(--cyan);
     margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
+  .box-top span:last-child { color: var(--mut); text-transform: none; font-weight: 500; }
 
   textarea {
     width: 100%;
-    min-height: 195px;
-    background: rgba(6, 7, 13, 0.9);
+    min-height: 190px;
+    background: rgba(5, 6, 12, 0.95);
     color: var(--txt);
-    border: 1px solid rgba(157, 92, 255, 0.25);
+    border: 1px solid rgba(157, 92, 255, 0.3);
     border-radius: 14px;
     padding: 14px 16px;
-    font-family: "JetBrains Mono", Consolas, "SFMono-Regular", monospace;
+    font-family: "JetBrains Mono", Consolas, monospace;
     font-size: 12.5px;
     line-height: 1.55;
     resize: vertical;
@@ -199,13 +181,13 @@
   }
   textarea:focus {
     outline: none;
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.18), 0 0 24px rgba(0, 229, 255, 0.15);
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.16), 0 0 24px rgba(0, 229, 255, 0.16);
   }
-  textarea::placeholder { color: #56607a; }
+  textarea::placeholder { color: #56607c; }
 
   .drop {
-    border: 1.5px dashed rgba(157, 92, 255, 0.35);
+    border: 1.5px dashed rgba(157, 92, 255, 0.38);
     border-radius: 14px;
     padding: 12px 14px;
     margin-top: 12px;
@@ -215,231 +197,149 @@
     transition: all 0.2s ease;
   }
   .drop.over {
-    border-color: var(--neon-cyan);
-    color: var(--neon-cyan);
+    border-color: var(--cyan);
+    color: var(--cyan);
     background: rgba(0, 229, 255, 0.08);
-    box-shadow: 0 0 18px rgba(0, 229, 255, 0.2);
   }
 
-  /* Botones de acción */
-  .row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    margin-top: 16px;
-    flex-wrap: wrap;
-  }
-
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
   button.action {
     border: 0;
     border-radius: 12px;
-    padding: 12px 22px;
+    padding: 12px 20px;
     font-weight: 700;
     cursor: pointer;
     font-size: 14px;
-    transition: transform 0.1s, filter 0.18s, box-shadow 0.18s, border-color 0.18s;
+    transition: transform 0.1s, filter 0.18s, box-shadow 0.18s;
   }
   button.action:active { transform: scale(0.98); }
-
   .primary {
-    background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan));
-    color: #05070d;
+    background: linear-gradient(135deg, var(--purple), var(--cyan));
+    color: #05070e;
     box-shadow: 0 0 20px rgba(157, 92, 255, 0.45);
   }
-  .primary:hover {
-    filter: brightness(1.1);
-    box-shadow: 0 0 28px rgba(0, 229, 255, 0.55);
-  }
-
+  .primary:hover { filter: brightness(1.08); box-shadow: 0 0 28px rgba(0, 229, 255, 0.55); }
   .ghost {
     background: rgba(255, 255, 255, 0.04);
     color: var(--txt);
     border: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .ghost:hover:not(:disabled) {
-    border-color: var(--neon-purple);
-    color: #fff;
-    box-shadow: 0 0 14px rgba(157, 92, 255, 0.35);
-  }
+  .ghost:hover:not(:disabled) { border-color: var(--purple); box-shadow: 0 0 14px rgba(157, 92, 255, 0.35); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  button:disabled { opacity: 0.35; cursor: not-allowed; filter: none; }
-
-  /* Estado */
-  .status {
-    font-size: 13.5px;
-    margin-top: 14px;
-    min-height: 22px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 500;
-  }
-  .status.ok { color: var(--ok); text-shadow: 0 0 10px rgba(56, 242, 156, 0.3); }
-  .status.err { color: var(--err); text-shadow: 0 0 10px rgba(255, 92, 124, 0.3); }
+  .status { font-size: 13.5px; margin-top: 14px; min-height: 22px; display: flex; align-items: center; gap: 8px; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
   .status.load { color: var(--warn); }
-
-  .spin {
-    width: 14px; height: 14px;
-    border: 2px solid var(--warn);
-    border-top-color: transparent;
-    border-radius: 50%;
-    animation: sp 0.7s linear infinite;
-  }
+  .spin { width: 14px; height: 14px; border: 2px solid var(--warn); border-top-color: transparent; border-radius: 50%; animation: sp 0.7s linear infinite; }
   @keyframes sp { to { transform: rotate(360deg); } }
 
-  /* Estadísticas */
   .stats {
     display: none;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 10px;
     margin-top: 16px;
-    flex-wrap: wrap;
   }
   .stat {
-    background: rgba(6, 7, 13, 0.85);
-    border: 1px solid rgba(157, 92, 255, 0.28);
+    background: rgba(6, 8, 16, 0.9);
+    border: 1px solid rgba(157, 92, 255, 0.3);
     border-radius: 12px;
-    padding: 9px 14px;
-    font-size: 13px;
-  }
-  .stat b { color: var(--neon-cyan); font-weight: 700; }
-
-  /* Footer */
-  footer {
-    text-align: center;
-    margin-top: 18px;
-    font-size: 12.5px;
+    padding: 10px 14px;
+    font-size: 12px;
     color: var(--mut);
   }
-  footer a {
-    color: var(--neon-cyan);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  footer a:hover { text-decoration: underline; }
+  .stat b { display: block; margin-top: 4px; color: var(--cyan); font-size: 14px; }
 
-  /* Modales */
+  footer { text-align: center; margin-top: 18px; font-size: 12.5px; color: var(--mut); }
+  footer a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(4, 5, 10, 0.72);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    z-index: 100;
-    animation: fadeIn 0.18s ease;
+    position: fixed; inset: 0; background: rgba(4, 5, 11, 0.74); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100;
   }
   .modal-backdrop.open { display: flex; }
-
   .modal {
-    width: 100%;
-    max-width: 540px;
-    background: rgba(15, 18, 30, 0.96);
-    border: 1px solid var(--line-hover);
-    border-radius: 20px;
-    padding: 22px 24px;
-    box-shadow: 0 0 40px rgba(0, 229, 255, 0.18), 0 24px 60px rgba(0, 0, 0, 0.7);
-    animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    width: 100%; max-width: 540px; background: rgba(14, 17, 29, 0.97);
+    border: 1px solid var(--line-cyan); border-radius: 20px; padding: 22px 24px;
+    box-shadow: 0 0 40px rgba(0, 229, 255, 0.2), 0 24px 60px rgba(0, 0, 0, 0.75);
   }
-
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-  }
-  .modal-head h3 {
-    margin: 0;
-    font-size: 18px;
-    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h3 { margin: 0; font-size: 18px; color: var(--cyan); }
   .close-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--txt);
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    cursor: pointer;
-    font-size: 16px;
-    display: grid;
-    place-items: center;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--txt); width: 30px; height: 30px; border-radius: 9px; cursor: pointer; font-size: 16px;
   }
-  .close-btn:hover { border-color: var(--err); color: var(--err); }
-
-  .modal p, .modal li {
-    color: #cfd6eb;
-    font-size: 14px;
-    line-height: 1.6;
-  }
-  .modal ul { padding-left: 18px; margin: 10px 0; }
-  .faq-item {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    padding: 10px 0;
-  }
+  .modal p, .modal li { color: #d2d9ee; font-size: 14px; line-height: 1.6; }
+  .faq-item { border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 0; }
   .faq-item:last-child { border-bottom: 0; }
-  .faq-q { color: var(--neon-cyan); font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+  .faq-q { color: var(--cyan); font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
   .credit-card {
-    background: rgba(8, 10, 18, 0.8);
-    border: 1px solid rgba(255, 79, 216, 0.35);
-    border-radius: 14px;
-    padding: 14px 16px;
-    margin-top: 10px;
-    text-align: center;
+    background: rgba(8, 10, 18, 0.85); border: 1px solid rgba(255, 79, 216, 0.4);
+    border-radius: 14px; padding: 14px; text-align: center; margin-top: 10px;
   }
-  .credit-card .handle {
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--neon-pink);
-    text-shadow: 0 0 12px rgba(255, 79, 216, 0.45);
-  }
-
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes popIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+  .credit-card .handle { color: var(--pink); font-size: 18px; font-weight: 800; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="window">
-    <!-- Barra macOS -->
     <div class="titlebar">
-      <div class="traffic-lights">
-        <span class="dot r"></span>
-        <span class="dot y"></span>
-        <span class="dot g"></span>
-      </div>
-      <div class="tb-title">
-        Roblox Game Copier <span class="tb-badge">NEON</span>
+      <div class="tb-left">
+        <div class="lights">
+          <span class="dot r"></span>
+          <span class="dot y"></span>
+          <span class="dot g"></span>
+        </div>
+        <div class="tb-brand">
+          <svg class="tb-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#9d5cff"/></linearGradient></defs>
+            <path d="M12 41l4-14a7 7 0 0 1 7-5h18a7 7 0 0 1 7 5l4 14c1.2 4.6-2.3 9-7 9-2.5 0-4.6-1.2-5.9-3.4L38 43H26l-2.1 3.6C22.6 48.8 20.5 50 18 50c-4.7 0-8.2-4.4-6-9z" fill="none" stroke="url(#g1)" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M23 32v7M19.5 35.5h7" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="42" cy="33" r="2.3" fill="#ff4fd8"/>
+            <circle cx="47" cy="37" r="2.3" fill="#9d5cff"/>
+          </svg>
+          Roblox Game Copier
+          <span class="badge">V2.0 NEON</span>
+        </div>
       </div>
       <nav class="tb-nav">
         <button class="nav-btn" data-modal="modalAbout">¿Para qué sirve?</button>
         <button class="nav-btn" data-modal="modalFaq">FAQ</button>
-        <button class="nav-btn credit-btn" data-modal="modalCredits">Créditos</button>
+        <button class="nav-btn pink" data-modal="modalCredits">Créditos</button>
       </nav>
     </div>
 
-    <!-- Contenido -->
     <div class="content">
-      <header>
-        <div class="logo">🎮</div>
+      <section class="hero">
+        <svg class="hero-icon" viewBox="0 0 96 96" aria-hidden="true">
+          <defs>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00e5ff"/>
+              <stop offset="55%" stop-color="#9d5cff"/>
+              <stop offset="100%" stop-color="#ff4fd8"/>
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="80" height="80" rx="22" fill="#090c18" stroke="url(#g2)" stroke-width="2.5"/>
+          <path d="M22 60l5-19a9 9 0 0 1 9-7h24a9 9 0 0 1 9 7l5 19c1.6 6.2-3 12-9.4 12-3.4 0-6.3-1.6-8-4.5L56 63H40l-4.6 4.5C33.7 70.4 30.8 72 27.4 72c-6.4 0-11-5.8-5.4-12z" fill="none" stroke="url(#g2)" stroke-width="3.6" stroke-linejoin="round"/>
+          <path d="M36 47v10M31 52h10" stroke="#00e5ff" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="60" cy="49" r="3" fill="#ff4fd8"/>
+          <circle cx="67" cy="55" r="3" fill="#00e5ff"/>
+          <path d="M74 18l2.5 5.5L82 26l-5.5 2.5L74 34l-2.5-5.5L66 26l5.5-2.5z" fill="#00e5ff"/>
+        </svg>
         <div>
           <h1>Roblox Game Copier</h1>
-          <p class="sub">Convierte respuestas JSON o comandos PowerShell en un archivo <b>.rbxlx</b> listo para Roblox Studio.</p>
+          <p class="sub">Copia metadatos desde JSON o PowerShell y descárgalos listos para <b>Roblox Studio (.rbxlx)</b>.</p>
         </div>
-      </header>
+      </section>
 
       <div class="box">
-        <div class="box-label">
+        <div class="box-top">
           <span>Entrada de datos</span>
-          <span style="color: var(--mut); font-weight: 500; text-transform: none;">JSON / Copy as PowerShell</span>
+          <span>JSON / Copy as PowerShell</span>
         </div>
 
         <textarea id="input" placeholder="Pega aquí la respuesta JSON o el comando 'Copy as PowerShell'…"></textarea>
-        <div class="drop" id="drop">Arrastra aquí tu archivo <b>juego.json</b></div>
+        <div class="drop" id="drop">Arrastra aquí tu archivo <b>juego.json</b> o pega los datos</div>
 
         <div class="row">
           <button id="btnParse" class="action primary">⚡ Analizar y construir</button>
@@ -450,11 +350,11 @@
         <div class="status" id="status"></div>
 
         <div class="stats" id="stats">
-          <div class="stat">Juego: <b id="stName">—</b></div>
-          <div class="stat">PlaceId: <b id="stPlace">—</b></div>
-          <div class="stat">Creado: <b id="stCreated">—</b></div>
-          <div class="stat">Actualizado: <b id="stUpdated">—</b></div>
-          <div class="stat">Partes: <b id="stParts">—</b></div>
+          <div class="stat">Juego<b id="stName">—</b></div>
+          <div class="stat">PlaceId<b id="stPlace">—</b></div>
+          <div class="stat">Creado<b id="stCreated">—</b></div>
+          <div class="stat">Actualizado<b id="stUpdated">—</b></div>
+          <div class="stat">Partes<b id="stParts">—</b></div>
         </div>
       </div>
 
@@ -465,59 +365,28 @@
   </div>
 </div>
 
-<!-- Modal: ¿Para qué sirve? -->
 <div class="modal-backdrop" id="modalAbout">
   <div class="modal">
-    <div class="modal-head">
-      <h3>¿Para qué sirve?</h3>
-      <button class="close-btn" data-close>×</button>
-    </div>
-    <p><b>Roblox Game Copier</b> es una herramienta web ligera que corre 100% en tu navegador. Te permite:</p>
-    <ul>
-      <li>Extraer metadatos de un juego de Roblox (nombre, <b>PlaceId</b>, fechas y descripción) desde un JSON o comando PowerShell.</li>
-      <li>Generar al instante un archivo <b>.rbxlx</b> compatible con Roblox Studio con la estructura base de servicios (<code>Workspace</code>, <code>Lighting</code>, <code>ReplicatedStorage</code>, etc.).</li>
-      <li>Guardar los datos del juego incrustados como <code>MetaData</code> dentro del archivo.</li>
-    </ul>
+    <div class="modal-head"><h3>¿Para qué sirve?</h3><button class="close-btn" data-close>×</button></div>
+    <p>Convierte respuestas JSON o comandos de consola en un <code>.rbxlx</code> base con servicios de Roblox Studio y <code>MetaData</code> incrustada, 100% en tu navegador.</p>
   </div>
 </div>
 
-<!-- Modal: FAQ -->
 <div class="modal-backdrop" id="modalFaq">
   <div class="modal">
-    <div class="modal-head">
-      <h3>Preguntas Frecuentes (FAQ)</h3>
-      <button class="close-btn" data-close>×</button>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">¿Necesito instalar algo?</div>
-      <div>No. Es un solo archivo HTML que funciona directo en el navegador, sin servidores ni instalaciones.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">¿Cómo abro el archivo descargado?</div>
-      <div>Abre Roblox Studio y usa <code>File → Open from File</code> seleccionando el archivo <code>.rbxlx</code>.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">¿Por qué aparece "Partes: 0"?</div>
-      <div>Si el JSON solo contiene metadatos y no incluye geometría/mapa, se crea un place limpio con toda la info del juego guardada adentro.</div>
-    </div>
-    <div class="faq-item">
-      <div class="faq-q">¿Se sube mis datos a algún lado?</div>
-      <div>Nunca. Todo el procesamiento ocurre localmente en tu equipo.</div>
-    </div>
+    <div class="modal-head"><h3>FAQ</h3><button class="close-btn" data-close>×</button></div>
+    <div class="faq-item"><div class="faq-q">¿Cómo lo abro en Studio?</div><div><code>File → Open from File</code> y eliges el <code>.rbxlx</code>.</div></div>
+    <div class="faq-item"><div class="faq-q">¿Por qué sale "Failed to fetch" con PowerShell?</div><div>Si el comando no tiene URL directa o el navegador bloquea CORS, pega directamente el cuerpo JSON de la respuesta.</div></div>
+    <div class="faq-item"><div class="faq-q">¿Se envían datos a algún servidor?</div><div>No, todo corre en local.</div></div>
   </div>
 </div>
 
-<!-- Modal: Créditos -->
 <div class="modal-backdrop" id="modalCredits">
   <div class="modal">
-    <div class="modal-head">
-      <h3>Créditos</h3>
-      <button class="close-btn" data-close>×</button>
-    </div>
-    <p>Diseño, interfaz neón y desarrollo web:</p>
+    <div class="modal-head"><h3>Créditos</h3><button class="close-btn" data-close>×</button></div>
     <div class="credit-card">
       <div class="handle">AleArtalDev / AleArtal_Mc</div>
-      <p style="margin:6px 0 0; font-size:13px; color:var(--mut);">Creador de herramientas, launchers y proyectos open-source.</p>
+      <p style="margin:6px 0 0;color:var(--mut);font-size:13px;">Interfaz neón, código y publicación en GitHub Pages.</p>
     </div>
   </div>
 </div>
@@ -537,17 +406,14 @@ function findJson(text) {
   for (let i = start; i < text.length; i++) {
     const c = text[i];
     if (inStr) {
-      if (escaped) { escaped = false; }
-      else if (c === '\\') { escaped = true; }
-      else if (c === '"') { inStr = false; }
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') inStr = false;
       continue;
     }
     if (c === '"') { inStr = true; continue; }
     if (c === '{') depth++;
-    else if (c === '}') {
-      depth--;
-      if (depth === 0) return JSON.parse(text.slice(start, i + 1));
-    }
+    else if (c === '}') { depth--; if (depth === 0) return JSON.parse(text.slice(start, i + 1)); }
   }
   throw new Error('JSON incompleto: falta cerrar llaves.');
 }
@@ -559,51 +425,18 @@ function buildRbxlx(data) {
   const updated = data.updated || data.Updated || data.updateTime || '';
   const desc = data.description || data.Description || '';
   const parts = Array.isArray(data.parts) ? data.parts.length : 0;
-  const extra = (data.serverSize ? ' Servidores: ' + data.serverSize : '') + (data.playing ? ' · Jugando: ' + data.playing : '');
-
   const items = ['Workspace','Lighting','SoundService','ReplicatedStorage','ServerScriptService','StarterGui','StarterPlayer','Terrain'];
-  let xml = '<?xml version="1.0" encoding="utf-8"?>\n' +
-    '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">\n';
+  let xml = '<?xml version="1.0" encoding="utf-8"?>\n<roblox version="4">\n';
   items.forEach((n, i) => {
-    xml += '  <Item class="' + n + '" referent="RBX' + i + '">\n    <Properties>\n      <string name="Name">' + n + '</string>\n    </Properties>\n  </Item>\n';
+    xml += `  <Item class="${n}" referent="RBX${i}"><Properties><string name="Name">${n}</string></Properties></Item>\n`;
   });
-  xml += '  <MetaData name="GameInfo" class="string" referent="RBX99">\n    <Properties>\n      <ProtectedString name="Value">' +
-    esc(JSON.stringify({ name, placeId, created, updated, desc, extra: extra.trim(), source: 'Roblox Game Copier - AleArtalDev' })) +
-    '</ProtectedString>\n    </Properties>\n  </MetaData>\n</roblox>';
+  xml += `  <MetaData name="GameInfo" class="string" referent="RBX99"><Properties><ProtectedString name="Value">${esc(JSON.stringify({ name, placeId, created, updated, desc, source: 'AleArtalDev' }))}</ProtectedString></Properties></MetaData>\n</roblox>`;
   return { xml, name, placeId, created, updated, parts };
 }
 
 function extractUrl(text) {
   const m = text.match(/(?:-Uri|-OutFile|Url|url)\s*[=]?\s*["']([^"']+)["']/) || text.match(/https?:\/\/[^\s"']+/);
-  return m ? m[1] : null;
-}
-function parsePlaceId(url) { const m = url.match(/\/games\/(\d+)/); return m ? m[1] : ''; }
-function parseGameName(url) { const m = url.match(/\/games\/\d+\/([^\/?#]+)/); return m ? decodeURIComponent(m[1]).replace(/-/g, ' ') : ''; }
-
-function parseHtmlMeta(html, url) {
-  const pick = re => { const m = html.match(re); return m ? m[1].trim() : ''; };
-  const name = pick(/<meta property="og:title" content="([^"]*)"/) || pick(/<title>([^<]*)<\/title>/);
-  const desc = pick(/<meta property="og:description" content="([^"]*)"/);
-  const created = pick(/"created"\s*:\s*"([^"]+)"/) || pick(/"create_time"\s*:\s*"([^"]+)"/);
-  const updated = pick(/"updated"\s*:\s*"([^"]+)"/);
-  const placeId = pick(/"placeId"\s*:\s*"?(\d+)/) || parsePlaceId(url);
-  const serverSize = pick(/"serverSize"\s*:\s*(\d+)/);
-  const playing = pick(/"playing"\s*:\s*(\d+)/);
-  return {
-    name: name.replace(/\s*\|\s*Juega en Roblox\s*$/, '').trim(),
-    placeId, created, updated, desc,
-    serverSize: serverSize ? Number(serverSize) : null,
-    playing: playing ? Number(playing) : null,
-    source: url
-  };
-}
-
-async function fetchGame(url) {
-  const res = await fetch(url, { headers: { 'Accept': 'text/html,application/json' } });
-  if (!res.ok) throw new Error('La petición respondió ' + res.status + '. Pega la respuesta JSON directamente.');
-  const txt = await res.text();
-  if (/^\s*[{[]/.test(txt)) return findJson(txt);
-  return parseHtmlMeta(txt, url);
+  return m ? (m[1] || m[0]) : null;
 }
 
 function setStatus(cls, msg, spin) {
@@ -615,19 +448,16 @@ function setStatus(cls, msg, spin) {
 $('btnParse').onclick = async () => {
   setStatus('', '');
   const raw = $('input').value.trim();
-  if (!raw) {
-    setStatus('err', '✗ Pega un JSON o comando PowerShell primero.');
-    return;
-  }
+  if (!raw) return setStatus('err', '✗ Pega un JSON o comando primero.');
   try {
     let data;
     if (/^\s*Invoke-WebRequest/i.test(raw) || /-Uri\s/.test(raw)) {
       const url = extractUrl(raw);
-      if (!url) throw new Error('No encontré la URL en el comando PowerShell.');
-      setStatus('load', 'Descargando datos de ' + url + '…', true);
-      data = await fetchGame(url);
-      if (!data.name) data.name = parseGameName(url);
-      if (!data.placeId) data.placeId = parsePlaceId(url);
+      if (!url) throw new Error('No encontré una URL válida en el comando.');
+      setStatus('load', 'Consultando ' + url + '…', true);
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      data = findJson(await res.text());
     } else {
       data = findJson(raw);
     }
@@ -638,9 +468,9 @@ $('btnParse').onclick = async () => {
     $('stCreated').textContent = r.created ? String(r.created).slice(0, 10) : '—';
     $('stUpdated').textContent = r.updated ? String(r.updated).slice(0, 10) : '—';
     $('stParts').textContent = r.parts;
-    $('stats').style.display = 'flex';
+    $('stats').style.display = 'grid';
     $('btnDownload').disabled = false;
-    setStatus('ok', '✓ Listo: "' + r.name + '". Ya puedes descargar el .rbxlx.');
+    setStatus('ok', `✓ Juego analizado con éxito: "${r.name}"`);
   } catch (e) {
     $('stats').style.display = 'none';
     $('btnDownload').disabled = true;
@@ -659,54 +489,28 @@ $('btnDownload').onclick = () => {
 };
 
 $('btnClear').onclick = () => {
-  $('input').value = '';
-  builtXml = null;
-  $('stats').style.display = 'none';
-  $('btnDownload').disabled = true;
-  setStatus('', '');
+  $('input').value = ''; builtXml = null;
+  $('stats').style.display = 'none'; $('btnDownload').disabled = true; setStatus('', '');
 };
 
 const drop = $('drop');
-['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => {
   const f = e.dataTransfer.files[0];
   if (!f) return;
   const r = new FileReader();
-  r.onload = () => {
-    $('input').value = r.result;
-    setStatus('', 'Archivo "' + f.name + '" cargado. Pulsa Analizar.');
-  };
+  r.onload = () => { $('input').value = r.result; setStatus('', 'Archivo "' + f.name + '" cargado.'); };
   r.readAsText(f);
 });
 
-/* Control de modales */
-document.querySelectorAll('[data-modal]').forEach(btn => {
-  btn.addEventListener('click', e => {
-    e.preventDefault();
-    const id = btn.getAttribute('data-modal');
-    const modal = $(id);
-    if (modal) modal.classList.add('open');
-  });
-});
-
-document.querySelectorAll('[data-close]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    btn.closest('.modal-backdrop').classList.remove('open');
-  });
-});
-
-document.querySelectorAll('.modal-backdrop').forEach(bg => {
-  bg.addEventListener('click', e => {
-    if (e.target === bg) bg.classList.remove('open');
-  });
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
-  }
-});
+document.querySelectorAll('[data-modal]').forEach(el => el.addEventListener('click', e => {
+  e.preventDefault();
+  $(el.dataset.modal)?.classList.add('open');
+}));
+document.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => el.closest('.modal-backdrop').classList.remove('open')));
+document.querySelectorAll('.modal-backdrop').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open')); });
 </script>
 </body>
 </html>
